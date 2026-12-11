@@ -8,7 +8,7 @@ from threading import RLock
 from typing import Annotated
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, ValidationError
 
 
@@ -108,14 +108,20 @@ app = FastAPI(title="Inventory and Stock API", lifespan=lifespan)
 
 
 @app.get("/products")
-def list_products(category: str | None = None, low_stock: bool | None = None):
+def list_products(
+    category: str | None = None,
+    low_stock: bool | None = None,
+    skip: Annotated[int, Query(ge=0, description="Number of matching records to skip")] = 0,
+    limit: Annotated[int | None, Query(ge=1, description="Maximum records to return; omit for all")] = None,
+):
     with lock:
         rows = read_rows()
-    return [
+    matches = [
         product_response(row) for row in rows
         if (category is None or row["category"].casefold() == category.casefold())
         and (low_stock is None or (row["quantity"] <= row["reorder_level"]) == low_stock)
     ]
+    return matches[skip:] if limit is None else matches[skip:skip + limit]
 
 
 @app.get("/products/{product_id}")

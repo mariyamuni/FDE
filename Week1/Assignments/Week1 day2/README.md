@@ -43,12 +43,12 @@ POST, PUT, PATCH and DELETE requests in Swagger modify that app's CSV.
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/enrollments` | List; optional `course`, `status`, `search` filters |
+| GET | `/enrollments` | List; optional `course`, `status`, `search` filters, `skip`/`limit` pagination |
 | GET | `/enrollments/{enrollment_id}` | Get one enrollment |
 | POST | `/enrollments` | Create an active enrollment |
 | PUT / PATCH | `/enrollments/{enrollment_id}` | Replace / partially update |
 | DELETE | `/enrollments/{enrollment_id}` | Delete an enrollment |
-| GET | `/products` | List; optional `category`, `low_stock` filters |
+| GET | `/products` | List; optional `category`, `low_stock` filters, `skip`/`limit` pagination |
 | GET | `/products/{product_id}` | Get one product |
 | POST | `/products` | Create a product |
 | PUT / PATCH | `/products/{product_id}` | Replace / partially update |
@@ -68,14 +68,31 @@ Example product:
 {"product_name":"Webcam","category":"Accessories","unit_price":2200,"quantity":10,"reorder_level":3}
 ```
 
+### Pagination
+
+Both list endpoints accept optional `skip` (records to skip, default 0) and
+`limit` (maximum records, at least 1) query parameters. They apply after the
+filters, so `GET /products?low_stock=false&skip=1&limit=1` returns the second
+product that is not low stock. Without them the full list is returned.
+
 ## Tests and evidence
 
-With the virtual environment active, run the automated HTTP tests from this
-folder (no server needs to be running):
+With the virtual environment active, run every test from this folder (no
+server needs to be running):
 
 ```powershell
-python test_assignments.py
+python -m pytest -v
 ```
+
+There are two suites:
+
+- `test_api_pytest.py`: 28 fast in-process tests using pytest and FastAPI's
+  `TestClient`. They cover every business rule, PUT versus PATCH, sell and
+  restock, conditional delete, pagination, CSV creation, and two concurrency
+  tests (see below).
+- `test_assignments.py`: 3 end-to-end tests that start real uvicorn servers
+  and restart them to prove the data persists. It can also be run on its own
+  with `python test_assignments.py`.
 
 The tests run real servers against temporary copies of the CSV files, so they
 never change the committed data. They expect each CSV to hold only the three
@@ -107,7 +124,28 @@ New IDs are UUID strings; the supplied numeric sample IDs remain strings.
 UUIDs avoid relying on a counter or reusing a deleted numeric ID. Product
 prices use `Decimal` for calculations.
 
-Each app uses an in-process lock to serialize its own requests. CSV does not
-provide transaction or locking guarantees across multiple server processes or
-external editors. For production, use coordinated file locking or a
-transactional database instead of CSV.
+### Simultaneous writes
+
+The endpoints are synchronous, so FastAPI runs them on a pool of worker
+threads and several requests can run at the same moment. Without protection,
+two sales could both read a quantity of 1, both pass the stock check and both
+write 0, selling a unit that doesn't exist, or one request's rewrite of the
+file could erase another's new row.
+
+Each app guards every read-check-write sequence with one lock, so requests
+that touch the CSV run one after another, and each one sees the result of the
+previous one. Writing to a temporary file and replacing the original with
+`os.replace` means a crash mid-write can't leave a half-written CSV.
+`test_api_pytest.py` demonstrates this: 40 one-unit sales sent at once for a
+product with 15 in stock give exactly 15 successes and 25 rejections and leave
+the CSV at 0, and 30 simultaneous enrollments all get saved with unique IDs.
+
+### Limitation and production approach
+
+The lock only works inside one server process. CSV gives no transaction or
+locking guarantees, so running several uvicorn workers or servers, or editing
+the file by hand while the API runs, could still lose updates. In production
+I would move the data to a transactional database such as PostgreSQL (or
+SQLite for a single machine) and rely on its transactions and row locks. If CSV
+had to stay, a cross-process file lock (for example the `filelock` package)
+around each read-modify-write would be the minimum.

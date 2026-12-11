@@ -7,7 +7,7 @@ from threading import RLock
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, HTTPException, Query, Response
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, StrictInt, ValidationError, model_validator
 
 
@@ -111,15 +111,22 @@ app = FastAPI(title="Course Enrollment API", lifespan=lifespan)
 
 
 @app.get("/enrollments")
-def list_enrollments(course: Course | None = None, status: Status | None = None, search: str | None = None):
+def list_enrollments(
+    course: Course | None = None,
+    status: Status | None = None,
+    search: str | None = None,
+    skip: Annotated[int, Query(ge=0, description="Number of matching records to skip")] = 0,
+    limit: Annotated[int | None, Query(ge=1, description="Maximum records to return; omit for all")] = None,
+):
     with lock:
         rows = read_rows()
-    return [
+    matches = [
         row for row in rows
         if (course is None or row["course"] == course)
         and (status is None or row["status"] == status)
         and (search is None or search.casefold() in row["student_name"].casefold())
     ]
+    return matches[skip:] if limit is None else matches[skip:skip + limit]
 
 
 @app.get("/enrollments/{enrollment_id}")
