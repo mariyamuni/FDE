@@ -1,0 +1,40 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.13.17, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\mariy\OneDrive\Documents\FDE1\Assignments\.venv\Scripts\python.exe
+rootdir: C:\Users\mariy\OneDrive\Documents\FDE1\Assignments\Week1\Assignments\Week1 day2
+plugins: anyio-4.16.0
+collecting ... collected 31 items
+
+test_api_pytest.py::test_list_and_combined_filters PASSED                [  3%]
+test_api_pytest.py::test_create_starts_active_and_is_saved PASSED        [  6%]
+test_api_pytest.py::test_create_rejections_do_not_change_csv[change0-409] PASSED [  9%]
+test_api_pytest.py::test_create_rejections_do_not_change_csv[change1-422] PASSED [ 12%]
+test_api_pytest.py::test_create_rejections_do_not_change_csv[change2-422] PASSED [ 16%]
+test_api_pytest.py::test_create_rejections_do_not_change_csv[change3-422] PASSED [ 19%]
+test_api_pytest.py::test_create_rejections_do_not_change_csv[change4-422] PASSED [ 22%]
+test_api_pytest.py::test_create_rejections_do_not_change_csv[change5-422] PASSED [ 25%]
+test_api_pytest.py::test_status_rules PASSED                             [ 29%]
+test_api_pytest.py::test_patch_course_change_checks_new_fee PASSED       [ 32%]
+test_api_pytest.py::test_put_versus_patch PASSED                         [ 35%]
+test_api_pytest.py::test_delete_and_unknown_ids PASSED                   [ 38%]
+test_api_pytest.py::test_enrollment_pagination PASSED                    [ 41%]
+test_api_pytest.py::test_product_filters PASSED                          [ 45%]
+test_api_pytest.py::test_product_rejections_do_not_change_csv[change0-409] PASSED [ 48%]
+test_api_pytest.py::test_product_rejections_do_not_change_csv[change1-422] PASSED [ 51%]
+test_api_pytest.py::test_product_rejections_do_not_change_csv[change2-422] PASSED [ 54%]
+test_api_pytest.py::test_product_rejections_do_not_change_csv[change3-422] PASSED [ 58%]
+test_api_pytest.py::test_product_rejections_do_not_change_csv[change4-422] PASSED [ 61%]
+test_api_pytest.py::test_product_rejections_do_not_change_csv[change5-422] PASSED [ 64%]
+test_api_pytest.py::test_sell_and_restock PASSED                         [ 67%]
+test_api_pytest.py::test_product_put_versus_patch PASSED                 [ 70%]
+test_api_pytest.py::test_conditional_delete PASSED                       [ 74%]
+test_api_pytest.py::test_product_pagination PASSED                       [ 77%]
+test_api_pytest.py::test_missing_csv_is_created_with_header[enrollments_main-enrollments.csv-header0] PASSED [ 80%]
+test_api_pytest.py::test_missing_csv_is_created_with_header[inventory_main-inventory.csv-header1] PASSED [ 83%]
+test_api_pytest.py::test_simultaneous_sales_never_oversell PASSED        [ 87%]
+test_api_pytest.py::test_simultaneous_creates_get_unique_ids PASSED      [ 90%]
+test_assignments.py::ApiTests::test_csv_creation_and_header_after_deleting_every_row 
+test_assignments.py::ApiTests::test_csv_creation_and_header_after_deleting_every_row PASSED [ 93%]
+test_assignments.py::ApiTests::test_enrollment_rules_and_persistence PASSED [ 96%]
+test_assignments.py::ApiTests::test_inventory_rules_and_persistence PASSED [100%]
+
+==================== 31 passed, 2 subtests passed in 6.89s ====================
