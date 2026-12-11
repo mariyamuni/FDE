@@ -1,0 +1,55 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run assignment tests",
+			"type": "shell",
+			"command": "cd 'Week1/Assignments/Week1 day2'; & '${workspaceFolder}/.venv/Scripts/python.exe' -m unittest -v test_assignments",
+			"args": [],
+			"isBackground": false,
+			"group": "test"
+		},
+		{
+			"label": "Run pre-flight API (8003)",
+			"type": "shell",
+			"command": "& '${workspaceFolder}/.venv/Scripts/python.exe' -m uvicorn src.app:app --reload --port 8003",
+			"isBackground": true,
+			"problemMatcher": {
+				"pattern": { "regexp": "^$" },
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "Will watch for changes",
+					"endsPattern": "Application startup complete"
+				}
+			}
+		},
+		{
+			"label": "Run activity 1 API (8101)",
+			"type": "shell",
+			"command": "cd 'Week1/Assignments/Week1 day2/activity_1'; & '${workspaceFolder}/.venv/Scripts/python.exe' -m uvicorn main:app --port 8101",
+			"isBackground": true,
+			"problemMatcher": {
+				"pattern": { "regexp": "^$" },
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "Started server process",
+					"endsPattern": "Application startup complete"
+				}
+			}
+		},
+		{
+			"label": "Run activity 2 API (8102)",
+			"type": "shell",
+			"command": "cd 'Week1/Assignments/Week1 day2/activity_2'; & '${workspaceFolder}/.venv/Scripts/python.exe' -m uvicorn main:app --port 8102",
+			"isBackground": true,
+			"problemMatcher": {
+				"pattern": { "regexp": "^$" },
+				"background": {
+					"activeOnStart": true,
+					"beginsPattern": "Started server process",
+					"endsPattern": "Application startup complete"
+				}
+			}
+		}
+	]
+}
