@@ -86,6 +86,18 @@ deletion, headers and persistence after restarts. The screenshots
 `enrollment-success.png`, `enrollment-not-found.png`, `inventory-success.png`
 and `inventory-not-found.png` show successful and rejected Swagger requests.
 
+[`test_evidence.md`](test_evidence.md) records every minimum test scenario from
+the assignment: 39 HTTP requests covering successful and rejected requests, each
+with its request, status code and response, plus the CSV contents before the
+run, before a server restart and at the end. Regenerate it with:
+
+```powershell
+python generate_evidence.py
+```
+
+Like the tests, it runs on temporary CSV copies and does not change the sample
+data.
+
 ## CSV design
 
 CSV files are created with headers on startup if missing. `DictReader` loads
