@@ -5,25 +5,34 @@ Two independent APIs use separate CSV files: course enrollments in
 
 ## Setup
 
-From the `fde-week1` project folder in PowerShell:
+Requires Python 3.10 or later. In PowerShell, from this folder
+(`Week1\Assignments\Week1 day2`), create a virtual environment and install
+the dependencies:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r ".\Assignments\Week1 day2\requirements.txt"
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
-For a fresh checkout, first create a virtual environment with
-`python -m venv .venv`.
+On macOS/Linux, activate with `source .venv/bin/activate` instead.
 
 ## Run
 
-From the project folder, start either API:
+With the virtual environment active, run each activity from its own folder.
+
+Activity 1 (enrollments) on port 8000:
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn main:app --app-dir ".\Assignments\Week1 day2\activity_1" --port 8000 --reload
+cd activity_1
+uvicorn main:app --reload
 ```
 
+Activity 2 (inventory) on port 8001, in a second terminal:
+
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn main:app --app-dir ".\Assignments\Week1 day2\activity_2" --port 8001 --reload
+cd activity_2
+uvicorn main:app --reload --port 8001
 ```
 
 Open the relevant Swagger page: http://127.0.0.1:8000/docs for enrollments
@@ -61,15 +70,19 @@ Example product:
 
 ## Tests and evidence
 
-Run the automated HTTP tests from the project folder:
+With the virtual environment active, run the automated HTTP tests from this
+folder (no server needs to be running):
 
 ```powershell
-.\.venv\Scripts\python.exe ".\Assignments\Week1 day2\test_assignments.py"
+python test_assignments.py
 ```
 
-The tests run real servers against temporary CSV copies. They cover successful
-and rejected requests, filters, updates, stock changes, deletion, headers and
-persistence after restarts without changing the sample files. The screenshots
+The tests run real servers against temporary copies of the CSV files, so they
+never change the committed data. They expect each CSV to hold only the three
+sample rows. If you add records through Swagger, restore the files before
+running the tests with `git checkout -- activity_1/enrollments.csv activity_2/inventory.csv`.
+They cover successful and rejected requests, filters, updates, stock changes,
+deletion, headers and persistence after restarts. The screenshots
 `enrollment-success.png`, `enrollment-not-found.png`, `inventory-success.png`
 and `inventory-not-found.png` show successful and rejected Swagger requests.
 
