@@ -1,0 +1,22 @@
+{
+  "meals": [
+    {
+      "idMeal": "52874",
+      "strMeal": "Beef and Mustard Pie",
+      "strCategory": "Beef",
+      "strArea": "British",
+      "strMealThumb": "https://www.themealdb.com/images/media/meals/sytuqu1511553755.jpg",
+      "strInstructions": "Preheat the oven and prepare the filling.",
+      "strIngredient1": "Beef",
+      "strMeasure1": "1kg",
+      "strIngredient2": "Plain Flour",
+      "strMeasure2": "300g",
+      "strIngredient3": "Garlic",
+      "strMeasure3": "2 cloves",
+      "strIngredient4": " ",
+      "strMeasure4": " ",
+      "strIngredient5": null,
+      "strMeasure5": null
+    }
+  ]
+}
